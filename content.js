@@ -1079,6 +1079,8 @@
   let isLoading = false;
   let errorMsg = '';
   let hoveredExportKind = null;
+  let renderLimit = 120;
+  let searchTimer = null;
 
   // DOM refs
   let launcher = null;
@@ -1194,13 +1196,13 @@
     if (!kofiDismissed) {
       const card = el('div', 'yt-te-kofi-card');
       const textBox = el('div', 'yt-te-kofi-text');
-      textBox.appendChild(el('span', 'yt-te-kofi-title', '100% free & private — built by SaudaLabs'));
+      textBox.appendChild(el('span', 'yt-te-kofi-title', '☕ 100% free, open & private — built by an indie maker (SaudaLabs)'));
       textBox.appendChild(
         el('span', '', 'Saved you time, or want a feature / custom tweak? Say hi or support development on Ko-fi.')
       );
 
       const actions = el('div', 'yt-te-kofi-actions');
-      const link = el('a', 'yt-te-kofi-link', 'Support on Ko-fi ↗');
+      const link = el('a', 'yt-te-kofi-link', '☕ Support or Request on Ko-fi ↗');
       link.href = KOFI_URL;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -1221,7 +1223,7 @@
     } else {
       const mini = el('div', 'yt-te-footer-mini');
       mini.appendChild(el('span', '', '100% local in your browser · Zero data collected'));
-      const supportLink = el('a', '', 'Support or request features on Ko-fi ↗');
+      const supportLink = el('a', '', '☕ Support or request features on Ko-fi ↗');
       supportLink.href = KOFI_URL;
       supportLink.target = '_blank';
       supportLink.rel = 'noopener noreferrer';
@@ -1348,7 +1350,8 @@
 
     const listEl = el('div', 'yt-te-list');
     const frag = document.createDocumentFragment();
-    for (const seg of list) {
+    const visible = list.slice(0, renderLimit);
+    for (const seg of visible) {
       const row = el('div', 'yt-te-row');
       if (includeTimestamps) {
         const tsBtn = el('button', 'yt-te-ts', formatTimestamp(seg.start));
@@ -1364,6 +1367,19 @@
     }
     listEl.appendChild(frag);
     bodyArea.appendChild(listEl);
+
+    if (list.length > renderLimit) {
+      const moreBox = el('div', 'yt-te-status');
+      moreBox.style.padding = '12px';
+      const moreBtn = el('button', 'yt-te-btn', `Show more lines (${list.length - renderLimit} remaining — exports always include all ${list.length})`);
+      moreBtn.type = 'button';
+      moreBtn.onclick = () => {
+        renderLimit += 180;
+        renderBody();
+      };
+      moreBox.appendChild(moreBtn);
+      bodyArea.appendChild(moreBox);
+    }
     updateExportButtonsState();
   }
 
@@ -1435,6 +1451,7 @@
     }
 
     loadedVideoId = vid;
+    renderLimit = 120;
     videoMeta = getMetaFromDom(vid);
     tracks = [];
     segments = [];
@@ -1521,8 +1538,12 @@
     searchInput.type = 'search';
     searchInput.placeholder = 'Search keywords in transcript...';
     searchInput.oninput = () => {
-      searchQuery = searchInput.value;
-      renderBody();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchQuery = searchInput.value;
+        renderLimit = 120;
+        renderBody();
+      }, 120);
     };
 
     trackSelect = el('select', 'yt-te-select');
@@ -1775,9 +1796,9 @@
     registerToolbarListener();
     syncRoute();
 
-    window.addEventListener('yt-navigate-finish', () => setTimeout(syncRoute, 200));
-    window.addEventListener('popstate', () => setTimeout(syncRoute, 200));
-    setInterval(syncRoute, 800);
+    window.addEventListener('yt-navigate-finish', () => setTimeout(syncRoute, 250));
+    window.addEventListener('popstate', () => setTimeout(syncRoute, 250));
+    setInterval(syncRoute, 1600);
   }
 
   if (document.readyState === 'loading') {
