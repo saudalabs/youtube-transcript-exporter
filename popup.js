@@ -1,6 +1,22 @@
 (() => {
   'use strict';
   const api = typeof browser !== 'undefined' ? browser : chrome;
+
+  // Fills each [data-i18n] element with its translation; **word** in a message becomes bold
+  if (api && api.i18n) {
+    document.documentElement.lang = api.i18n.getUILanguage();
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      const msg = api.i18n.getMessage(node.getAttribute('data-i18n'));
+      if (!msg) return;
+      node.replaceChildren(...msg.split('**').map((part, i) => {
+        if (i % 2 === 0) return document.createTextNode(part);
+        const strong = document.createElement('strong');
+        strong.textContent = part;
+        return strong;
+      }));
+    });
+  }
+
   if (!api || !api.tabs) return;
 
   api.tabs.query({ active: true, currentWindow: true }).then((tabs) => {

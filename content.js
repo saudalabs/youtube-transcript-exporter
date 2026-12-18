@@ -20,6 +20,27 @@
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  const i18nApi = (typeof browser !== 'undefined' && browser.i18n)
+    ? browser.i18n
+    : (typeof chrome !== 'undefined' && chrome.i18n ? chrome.i18n : null);
+
+  // Translated text for the browser's language; a missing key shows up as itself
+  function t(key, ...values) {
+    let msg = '';
+    try {
+      msg = i18nApi ? i18nApi.getMessage(key, values.map(String)) : '';
+    } catch (_) {}
+    return msg || key;
+  }
+
+  function uiLang() {
+    try {
+      return (i18nApi && i18nApi.getUILanguage()) || navigator.language || 'en-US';
+    } catch (_) {
+      return 'en-US';
+    }
+  }
+
   function readPref(key, fallback = false) {
     try {
       const v = localStorage.getItem(key);
@@ -226,7 +247,7 @@
 
     return {
       videoId,
-      title: title || `YouTube Video (${videoId})`,
+      title: title || t('yt_videoFallback', videoId),
       channel,
       url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
     };
@@ -243,20 +264,20 @@
       const tracks = [];
       if (list && list.length) {
         for (let i = 0; i < list.length; i++) {
-          const t = list[i];
-          if (!t || !t.baseUrl) continue;
-          const nameObj = t.name || {};
+          const ct = list[i];
+          if (!ct || !ct.baseUrl) continue;
+          const nameObj = ct.name || {};
           const label =
             nameObj.simpleText ||
             (nameObj.runs && nameObj.runs[0] && nameObj.runs[0].text) ||
-            t.languageCode ||
-            'Unknown';
+            ct.languageCode ||
+            t('yt_unknownTrack');
           tracks.push({
-            baseUrl: String(t.baseUrl),
-            languageCode: String(t.languageCode || ''),
+            baseUrl: String(ct.baseUrl),
+            languageCode: String(ct.languageCode || ''),
             label: String(label),
-            isAuto: t.kind === 'asr',
-            vssId: String(t.vssId || ''),
+            isAuto: ct.kind === 'asr',
+            vssId: String(ct.vssId || ''),
           });
         }
       }
@@ -1126,39 +1147,39 @@
     const { list } = getActiveSegments();
     const count = list.length;
     const scope = searchQuery.trim() && onlyMatches
-      ? `${count} matching line${count === 1 ? '' : 's'}`
-      : `all ${count} line${count === 1 ? '' : 's'}`;
+      ? t(count === 1 ? 'yt_scopeMatchOne' : 'yt_scopeMatchMany', count)
+      : t(count === 1 ? 'yt_scopeAllOne' : 'yt_scopeAllMany', count);
     const styleNote = includeTimestamps
-      ? 'with [MM:SS] timestamps'
-      : (mergeParagraphs ? 'grouped into clean paragraphs (no timestamps)' : 'one line per caption (no timestamps)');
+      ? t('yt_styleTs')
+      : (mergeParagraphs ? t('yt_stylePara') : t('yt_styleLines'));
 
     if (kind === 'copy') {
       return {
-        title: `Copy Clean to Clipboard — ${scope}`,
-        body: `Copies ${scope} ${styleNote} straight to your clipboard so you can paste into Docs, Notion, or AI chats — no file downloaded.`,
+        title: t('yt_helpCopyTitle', scope),
+        body: t('yt_helpCopyBody', scope, styleNote),
       };
     }
     if (kind === 'txt') {
       return {
-        title: `Plain Text (.txt) — ${scope}`,
-        body: `Downloads a lightweight .txt file with ${scope} ${styleNote}. Opens in Notepad, Word, or any text editor.`,
+        title: t('yt_helpTxtTitle', scope),
+        body: t('yt_helpTxtBody', scope, styleNote),
       };
     }
     if (kind === 'md') {
       return {
-        title: `Markdown (.md) — ${scope}`,
-        body: `Best for Obsidian, Notion, or study notes. Includes video title, channel, link, and ${includeTimestamps ? 'clickable YouTube timestamp links [MM:SS] for every line' : styleNote}.`,
+        title: t('yt_helpMdTitle', scope),
+        body: t('yt_helpMdBody', includeTimestamps ? t('yt_helpMdLinks') : styleNote),
       };
     }
     if (kind === 'srt') {
       return {
-        title: `Subtitles (.srt) — ${scope}`,
-        body: `Standard subtitle file with exact start --> end timecodes (00:00:00,000). Ready for video editors (Premiere, DaVinci, CapCut, VLC).`,
+        title: t('yt_helpSrtTitle', scope),
+        body: t('yt_helpSrtBody'),
       };
     }
     return {
-      title: `Ready to export ${scope}`,
-      body: 'Hover over any export button above to see what file format it creates and what text/timestamps are included.',
+      title: t('yt_helpReadyTitle', scope),
+      body: t('yt_helpDefaultBody'),
     };
   }
 
@@ -1177,7 +1198,7 @@
     if (btnHidden) {
       const tab = el('button', 'yt-te-tab-btn', 'CC');
       tab.type = 'button';
-      tab.title = 'Open YouTube Transcript Exporter';
+      tab.title = t('yt_openTitle');
       tab.onclick = () => {
         btnHidden = false;
         writePref(STORAGE_KEYS.btnHidden, false);
@@ -1189,15 +1210,15 @@
     }
 
     const pill = el('div', 'yt-te-pill');
-    const openBtn = el('button', 'yt-te-open-btn', 'Transcript');
+    const openBtn = el('button', 'yt-te-open-btn', t('yt_transcript'));
     openBtn.type = 'button';
-    openBtn.title = 'Search, copy & export this video transcript';
+    openBtn.title = t('yt_openBtnTitle');
     openBtn.onclick = () => openModal();
 
     const hideBtn = el('button', 'yt-te-hide-btn', '×');
     hideBtn.type = 'button';
-    hideBtn.title = 'Collapse button to side edge';
-    hideBtn.setAttribute('aria-label', 'Collapse button');
+    hideBtn.title = t('yt_collapseTitle');
+    hideBtn.setAttribute('aria-label', t('yt_collapseLabel'));
     hideBtn.onclick = (e) => {
       e.stopPropagation();
       btnHidden = true;
@@ -1216,21 +1237,21 @@
     if (!kofiDismissed) {
       const card = el('div', 'yt-te-kofi-card');
       const textBox = el('div', 'yt-te-kofi-text');
-      textBox.appendChild(el('span', 'yt-te-kofi-title', '☕ 100% free, open & private — built by an indie maker (SaudaLabs)'));
+      textBox.appendChild(el('span', 'yt-te-kofi-title', t('yt_kofiTitle')));
       textBox.appendChild(
-        el('span', '', 'Saved you time, or want a feature / custom tweak? Say hi or support development on Ko-fi.')
+        el('span', '', t('yt_kofiText'))
       );
 
       const actions = el('div', 'yt-te-kofi-actions');
-      const link = el('a', 'yt-te-kofi-link', '☕ Support or Request on Ko-fi ↗');
+      const link = el('a', 'yt-te-kofi-link', t('yt_kofiSupport'));
       link.href = KOFI_URL;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
 
       const dismiss = el('button', 'yt-te-kofi-dismiss', '✕');
       dismiss.type = 'button';
-      dismiss.title = 'Dismiss support card';
-      dismiss.setAttribute('aria-label', 'Dismiss support card');
+      dismiss.title = t('yt_kofiDismiss');
+      dismiss.setAttribute('aria-label', t('yt_kofiDismiss'));
       dismiss.onclick = () => {
         kofiDismissed = true;
         writePref(STORAGE_KEYS.kofiDismissed, true);
@@ -1242,8 +1263,8 @@
       footerArea.appendChild(card);
     } else {
       const mini = el('div', 'yt-te-footer-mini');
-      mini.appendChild(el('span', '', '100% local in your browser · Zero data collected'));
-      const supportLink = el('a', '', '☕ Support or request features on Ko-fi ↗');
+      mini.appendChild(el('span', '', t('yt_localNote')));
+      const supportLink = el('a', '', t('yt_kofiSupportMini'));
       supportLink.href = KOFI_URL;
       supportLink.target = '_blank';
       supportLink.rel = 'noopener noreferrer';
@@ -1312,30 +1333,30 @@
     if (!bodyArea) return;
     bodyArea.replaceChildren();
 
-    titleEl.textContent = videoMeta.title || 'YouTube Transcript Exporter';
+    titleEl.textContent = videoMeta.title || t('yt_name');
     subtitleEl.replaceChildren();
     if (videoMeta.channel) {
       subtitleEl.appendChild(el('span', '', videoMeta.channel));
     }
-    const badge = el('span', 'yt-te-badge', '100% Local · No Tracking');
+    const badge = el('span', 'yt-te-badge', t('yt_badge'));
     subtitleEl.appendChild(badge);
 
     if (isLoading) {
-      statsEl.textContent = 'Loading transcript...';
-      bodyArea.appendChild(el('div', 'yt-te-status', 'Fetching transcript tracks locally from YouTube...'));
+      statsEl.textContent = t('yt_statsLoading');
+      bodyArea.appendChild(el('div', 'yt-te-status', t('yt_loadingBody')));
       updateExportButtonsState();
       return;
     }
 
     if (errorMsg) {
-      statsEl.textContent = 'Transcript unavailable';
+      statsEl.textContent = t('yt_statsUnavailable');
       const box = el('div', 'yt-te-status');
       box.appendChild(el('div', '', errorMsg));
       const act = el('div', 'yt-te-status-actions');
-      const retry = el('button', 'yt-te-btn yt-te-btn-primary', 'Retry');
+      const retry = el('button', 'yt-te-btn yt-te-btn-primary', t('yt_retry'));
       retry.type = 'button';
       retry.onclick = () => loadCurrentVideoTranscript(true);
-      const nativeBtn = el('button', 'yt-te-btn', 'Read from YouTube Panel');
+      const nativeBtn = el('button', 'yt-te-btn', t('yt_readPanel'));
       nativeBtn.type = 'button';
       nativeBtn.onclick = () => loadViaNativePanel();
       act.append(retry, nativeBtn);
@@ -1346,8 +1367,8 @@
     }
 
     if (!segments.length) {
-      statsEl.textContent = '0 segments';
-      bodyArea.appendChild(el('div', 'yt-te-status', 'No transcript lines found for this video.'));
+      statsEl.textContent = t('yt_statsZero');
+      bodyArea.appendChild(el('div', 'yt-te-status', t('yt_noLines')));
       updateExportButtonsState();
       return;
     }
@@ -1357,13 +1378,13 @@
     const wordCount = list.reduce((acc, s) => acc + s.text.split(/\s+/).filter(Boolean).length, 0);
 
     if (q) {
-      statsEl.textContent = `${matchCount} matching line${matchCount === 1 ? '' : 's'} of ${segments.length} · ${wordCount.toLocaleString('en-US')} words`;
+      statsEl.textContent = t(matchCount === 1 ? 'yt_statsMatchOne' : 'yt_statsMatchMany', matchCount, segments.length, wordCount.toLocaleString(uiLang()));
     } else {
-      statsEl.textContent = `${segments.length} lines · ${wordCount.toLocaleString('en-US')} words`;
+      statsEl.textContent = t('yt_statsLines', segments.length, wordCount.toLocaleString(uiLang()));
     }
 
     if (list.length === 0) {
-      bodyArea.appendChild(el('div', 'yt-te-status', `No lines matched "${q}".`));
+      bodyArea.appendChild(el('div', 'yt-te-status', t('yt_noMatch', q)));
       updateExportButtonsState();
       return;
     }
@@ -1376,7 +1397,7 @@
       if (includeTimestamps) {
         const tsBtn = el('button', 'yt-te-ts', formatTimestamp(seg.start));
         tsBtn.type = 'button';
-        tsBtn.title = `Jump video to ${formatTimestamp(seg.start)}`;
+        tsBtn.title = t('yt_jumpTo', formatTimestamp(seg.start));
         tsBtn.onclick = () => seekYouTubePlayer(seg.start);
         row.appendChild(tsBtn);
       }
@@ -1391,7 +1412,7 @@
     if (list.length > renderLimit) {
       const moreBox = el('div', 'yt-te-status');
       moreBox.style.padding = '12px';
-      const moreBtn = el('button', 'yt-te-btn', `Show more lines (${list.length - renderLimit} remaining — exports always include all ${list.length})`);
+      const moreBtn = el('button', 'yt-te-btn', t('yt_showMore', list.length - renderLimit, list.length));
       moreBtn.type = 'button';
       moreBtn.onclick = () => {
         renderLimit += 180;
@@ -1406,16 +1427,16 @@
   function populateTrackSelector() {
     trackSelect.replaceChildren();
     if (!tracks.length) {
-      const opt = el('option', '', 'Default track');
+      const opt = el('option', '', t('yt_defaultTrack'));
       opt.value = '-1';
       trackSelect.appendChild(opt);
       trackSelect.disabled = true;
       return;
     }
     trackSelect.disabled = false;
-    tracks.forEach((t, idx) => {
-      const suffix = t.isAuto ? ' (auto)' : '';
-      const opt = el('option', '', `${t.label}${suffix}`);
+    tracks.forEach((track, idx) => {
+      const suffix = track.isAuto ? t('yt_autoSuffix') : '';
+      const opt = el('option', '', `${track.label}${suffix}`);
       opt.value = String(idx);
       if (idx === selectedTrackIndex) opt.selected = true;
       trackSelect.appendChild(opt);
@@ -1450,7 +1471,7 @@
       segments = scraped;
     } else {
       segments = [];
-      errorMsg = 'YouTube blocked direct caption download for this track. Click "Read from YouTube Panel" to capture it directly from the page.';
+      errorMsg = t('yt_errBlocked');
     }
     renderBody();
   }
@@ -1468,7 +1489,7 @@
       segments = scraped;
       loadedVideoId = currentVideoId;
     } else {
-      errorMsg = 'Could not find a transcript panel on this video. Make sure this video has captions/transcript enabled on YouTube.';
+      errorMsg = t('yt_errNoPanel');
     }
     renderBody();
   }
@@ -1528,7 +1549,7 @@
     if (scraped.length > 0) {
       segments = scraped;
     } else {
-      errorMsg = 'No captions or transcript were found for this video. If the video has captions, click "Read from YouTube Panel" or "Retry".';
+      errorMsg = t('yt_errNoCaptions');
     }
     renderBody();
   }
@@ -1559,18 +1580,19 @@
     modal.id = 'yt-te-modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'YouTube Transcript Exporter');
+    modal.setAttribute('aria-label', t('yt_name'));
 
     // Header
     const header = el('div', 'yt-te-header');
     const titleWrap = el('div', 'yt-te-title-wrap');
-    titleEl = el('h2', 'yt-te-title', 'YouTube Transcript Exporter');
+    titleEl = el('h2', 'yt-te-title', t('yt_name'));
     subtitleEl = el('div', 'yt-te-subtitle');
     titleWrap.append(titleEl, subtitleEl);
 
     const closeBtn = el('button', 'yt-te-close', '✕');
     closeBtn.type = 'button';
-    closeBtn.title = 'Close (Esc)';
+    closeBtn.title = t('yt_close');
+    closeBtn.setAttribute('aria-label', t('yt_close'));
     closeBtn.onclick = () => closeModal();
     header.append(titleWrap, closeBtn);
 
@@ -1578,7 +1600,7 @@
     const toolbar = el('div', 'yt-te-toolbar');
     searchInput = el('input', 'yt-te-search');
     searchInput.type = 'search';
-    searchInput.placeholder = 'Search keywords in transcript...';
+    searchInput.placeholder = t('yt_searchPlaceholder');
     searchInput.oninput = () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
@@ -1589,7 +1611,7 @@
     };
 
     trackSelect = el('select', 'yt-te-select');
-    trackSelect.title = 'Caption language track';
+    trackSelect.title = t('yt_trackTitle');
     trackSelect.onchange = () => {
       const idx = Number(trackSelect.value);
       if (!Number.isNaN(idx) && idx >= 0) selectAndLoadTrack(idx);
@@ -1603,7 +1625,7 @@
       onlyMatches = filterCheckbox.checked;
       renderBody();
     };
-    filterLabel.append(filterCheckbox, document.createTextNode('Only matches'));
+    filterLabel.append(filterCheckbox, document.createTextNode(t('yt_onlyMatches')));
 
     const tsLabel = el('label', 'yt-te-check');
     tsCheckbox = document.createElement('input');
@@ -1614,7 +1636,7 @@
       writePref(STORAGE_KEYS.includeTimestamps, includeTimestamps);
       renderBody();
     };
-    tsLabel.append(tsCheckbox, document.createTextNode('Timestamps'));
+    tsLabel.append(tsCheckbox, document.createTextNode(t('yt_timestamps')));
 
     const paraLabel = el('label', 'yt-te-check');
     paraCheckbox = document.createElement('input');
@@ -1625,36 +1647,36 @@
       writePref(STORAGE_KEYS.mergeParagraphs, mergeParagraphs);
       renderBody();
     };
-    paraLabel.append(paraCheckbox, document.createTextNode('Paragraphs'));
+    paraLabel.append(paraCheckbox, document.createTextNode(t('yt_paragraphs')));
 
     toolbar.append(searchInput, trackSelect, filterLabel, tsLabel, paraLabel);
 
     // Actions bar
     const actionsBar = el('div', 'yt-te-actions-bar');
-    statsEl = el('div', 'yt-te-stats', 'Ready');
+    statsEl = el('div', 'yt-te-stats', t('yt_ready'));
 
     const btnGroup = el('div', 'yt-te-btn-group');
-    copyBtn = el('button', 'yt-te-btn yt-te-btn-primary', 'Copy Clean');
+    copyBtn = el('button', 'yt-te-btn yt-te-btn-primary', t('yt_copyClean'));
     copyBtn.type = 'button';
     copyBtn.onclick = async () => {
       const { list } = getActiveSegments();
       if (!list.length) return;
       const text = formatPlainText(list, videoMeta, includeTimestamps, mergeParagraphs);
       const ok = await copyToClipboard(text);
-      flashButton(copyBtn, ok ? 'Copied!' : 'Copy failed');
+      flashButton(copyBtn, ok ? t('yt_copied') : t('yt_copyFailed'));
     };
 
-    txtBtn = el('button', 'yt-te-btn', 'Download TXT');
+    txtBtn = el('button', 'yt-te-btn', t('yt_downloadTxt'));
     txtBtn.type = 'button';
     txtBtn.onclick = () => {
       const { list } = getActiveSegments();
       if (!list.length) return;
       const contentStr = formatPlainText(list, videoMeta, includeTimestamps, mergeParagraphs);
       downloadBlob(`${safeFilename(videoMeta.title)}.txt`, contentStr, 'text/plain;charset=utf-8');
-      flashButton(txtBtn, 'Saved TXT');
+      flashButton(txtBtn, t('yt_savedTxt'));
     };
 
-    mdBtn = el('button', 'yt-te-btn', 'Download MD');
+    mdBtn = el('button', 'yt-te-btn', t('yt_downloadMd'));
     mdBtn.type = 'button';
     mdBtn.onclick = () => {
       const { list } = getActiveSegments();
@@ -1662,17 +1684,17 @@
       const trackLabel = tracks[selectedTrackIndex] ? tracks[selectedTrackIndex].label : '';
       const contentStr = formatMarkdown(list, videoMeta, trackLabel, includeTimestamps, mergeParagraphs);
       downloadBlob(`${safeFilename(videoMeta.title)}.md`, contentStr, 'text/markdown;charset=utf-8');
-      flashButton(mdBtn, 'Saved MD');
+      flashButton(mdBtn, t('yt_savedMd'));
     };
 
-    srtBtn = el('button', 'yt-te-btn', 'Download SRT');
+    srtBtn = el('button', 'yt-te-btn', t('yt_downloadSrt'));
     srtBtn.type = 'button';
     srtBtn.onclick = () => {
       const { list } = getActiveSegments();
       if (!list.length) return;
       const contentStr = formatSrt(list);
       downloadBlob(`${safeFilename(videoMeta.title)}.srt`, contentStr, 'application/x-subrip;charset=utf-8');
-      flashButton(srtBtn, 'Saved SRT');
+      flashButton(srtBtn, t('yt_savedSrt'));
     };
 
     const bindHelp = (btn, kind) => {
@@ -1749,8 +1771,8 @@
           btn = el('button', 'yt-te-native-btn');
           btn.id = 'yt-te-actionbar-btn';
           btn.type = 'button';
-          btn.title = 'Search, copy & download video transcript (TXT / MD / SRT)';
-          btn.append(el('span', 'yt-te-native-dot'), el('span', '', 'Transcript'));
+          btn.title = t('yt_actionBtnTitle');
+          btn.append(el('span', 'yt-te-native-dot'), el('span', '', t('yt_transcript')));
           btn.onclick = (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -1777,8 +1799,8 @@
           pbtn = el('button', 'ytp-button yt-te-player-btn');
           pbtn.id = 'yt-te-player-btn';
           pbtn.type = 'button';
-          pbtn.title = 'Open YouTube Transcript Exporter';
-          pbtn.setAttribute('aria-label', 'Open YouTube Transcript Exporter');
+          pbtn.title = t('yt_openTitle');
+          pbtn.setAttribute('aria-label', t('yt_openTitle'));
           pbtn.appendChild(el('span', 'yt-te-player-badge', 'TXT'));
           pbtn.onclick = (e) => {
             e.preventDefault();
@@ -1821,7 +1843,7 @@
       if (!vid) {
         return Promise.resolve({
           opened: false,
-          reason: 'Open any YouTube video (/watch or /shorts) first, then click this icon or the "Transcript" button below the video.',
+          reason: t('yt_openFirst'),
         });
       }
       openModal();

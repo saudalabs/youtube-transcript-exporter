@@ -1,0 +1,236 @@
+{
+  "yt_manifestDescription": {
+    "message": "Search, copy and export YouTube transcripts as TXT, Markdown or SRT, with or without timestamps. 100% local and free."
+  },
+  "yt_name": {
+    "message": "YouTube Transcript Exporter"
+  },
+  "yt_popupSub": {
+    "message": "100% local · Zero data collected"
+  },
+  "yt_popupIntro": {
+    "message": "Open any YouTube video to search, copy, and download its transcript:"
+  },
+  "yt_popupItem1": {
+    "message": "Click **Transcript** below the video (next to Like / Share)"
+  },
+  "yt_popupItem2": {
+    "message": "Or click the **CC+** icon inside the video player bar"
+  },
+  "yt_popupItem3": {
+    "message": "Or click this toolbar icon while watching a video"
+  },
+  "yt_popupOpen": {
+    "message": "Open YouTube ↗"
+  },
+  "yt_popupKofi": {
+    "message": "☕ Support on Ko-fi ↗"
+  },
+  "yt_popupIndie": {
+    "message": "☕ SaudaLabs · Indie"
+  },
+  "yt_unknownTrack": {
+    "message": "Unknown"
+  },
+  "yt_videoFallback": {
+    "message": "YouTube Video ($1)"
+  },
+  "yt_scopeMatchOne": {
+    "message": "$1 matching line"
+  },
+  "yt_scopeMatchMany": {
+    "message": "$1 matching lines"
+  },
+  "yt_scopeAllOne": {
+    "message": "all $1 line"
+  },
+  "yt_scopeAllMany": {
+    "message": "all $1 lines"
+  },
+  "yt_styleTs": {
+    "message": "with [MM:SS] timestamps"
+  },
+  "yt_stylePara": {
+    "message": "grouped into clean paragraphs (no timestamps)"
+  },
+  "yt_styleLines": {
+    "message": "one line per caption (no timestamps)"
+  },
+  "yt_helpCopyTitle": {
+    "message": "Copy Clean to Clipboard — $1"
+  },
+  "yt_helpCopyBody": {
+    "message": "Copies $1 $2 straight to your clipboard so you can paste into Docs, Notion, or AI chats — no file downloaded."
+  },
+  "yt_helpTxtTitle": {
+    "message": "Plain Text (.txt) — $1"
+  },
+  "yt_helpTxtBody": {
+    "message": "Downloads a lightweight .txt file with $1 $2. Opens in Notepad, Word, or any text editor."
+  },
+  "yt_helpMdTitle": {
+    "message": "Markdown (.md) — $1"
+  },
+  "yt_helpMdBody": {
+    "message": "Best for Obsidian, Notion, or study notes. Includes video title, channel, link, and $1."
+  },
+  "yt_helpMdLinks": {
+    "message": "clickable YouTube timestamp links [MM:SS] for every line"
+  },
+  "yt_helpSrtTitle": {
+    "message": "Subtitles (.srt) — $1"
+  },
+  "yt_helpSrtBody": {
+    "message": "Standard subtitle file with exact start --> end timecodes (00:00:00,000). Ready for video editors (Premiere, DaVinci, CapCut, VLC)."
+  },
+  "yt_helpReadyTitle": {
+    "message": "Ready to export $1"
+  },
+  "yt_helpDefaultBody": {
+    "message": "Hover over any export button above to see what file format it creates and what text/timestamps are included."
+  },
+  "yt_openTitle": {
+    "message": "Open YouTube Transcript Exporter"
+  },
+  "yt_transcript": {
+    "message": "Transcript"
+  },
+  "yt_openBtnTitle": {
+    "message": "Search, copy & export this video transcript"
+  },
+  "yt_collapseTitle": {
+    "message": "Collapse button to side edge"
+  },
+  "yt_collapseLabel": {
+    "message": "Collapse button"
+  },
+  "yt_kofiTitle": {
+    "message": "☕ 100% free, open & private — built by an indie maker (SaudaLabs)"
+  },
+  "yt_kofiText": {
+    "message": "Saved you time, or want a feature / custom tweak? Say hi or support development on Ko-fi."
+  },
+  "yt_kofiSupport": {
+    "message": "☕ Support or Request on Ko-fi ↗"
+  },
+  "yt_kofiDismiss": {
+    "message": "Dismiss support card"
+  },
+  "yt_localNote": {
+    "message": "100% local in your browser · Zero data collected"
+  },
+  "yt_kofiSupportMini": {
+    "message": "☕ Support or request features on Ko-fi ↗"
+  },
+  "yt_badge": {
+    "message": "100% Local · No Tracking"
+  },
+  "yt_statsLoading": {
+    "message": "Loading transcript..."
+  },
+  "yt_loadingBody": {
+    "message": "Fetching transcript tracks locally from YouTube..."
+  },
+  "yt_statsUnavailable": {
+    "message": "Transcript unavailable"
+  },
+  "yt_retry": {
+    "message": "Retry"
+  },
+  "yt_readPanel": {
+    "message": "Read from YouTube Panel"
+  },
+  "yt_statsZero": {
+    "message": "0 segments"
+  },
+  "yt_noLines": {
+    "message": "No transcript lines found for this video."
+  },
+  "yt_statsMatchOne": {
+    "message": "$1 matching line of $2 · $3 words"
+  },
+  "yt_statsMatchMany": {
+    "message": "$1 matching lines of $2 · $3 words"
+  },
+  "yt_statsLines": {
+    "message": "$1 lines · $2 words"
+  },
+  "yt_noMatch": {
+    "message": "No lines matched \"$1\"."
+  },
+  "yt_jumpTo": {
+    "message": "Jump video to $1"
+  },
+  "yt_showMore": {
+    "message": "Show more lines ($1 remaining — exports always include all $2)"
+  },
+  "yt_defaultTrack": {
+    "message": "Default track"
+  },
+  "yt_autoSuffix": {
+    "message": " (auto)"
+  },
+  "yt_errBlocked": {
+    "message": "YouTube blocked direct caption download for this track. Click \"Read from YouTube Panel\" to capture it directly from the page."
+  },
+  "yt_errNoPanel": {
+    "message": "Could not find a transcript panel on this video. Make sure this video has captions/transcript enabled on YouTube."
+  },
+  "yt_errNoCaptions": {
+    "message": "No captions or transcript were found for this video. If the video has captions, click \"Read from YouTube Panel\" or \"Retry\"."
+  },
+  "yt_close": {
+    "message": "Close (Esc)"
+  },
+  "yt_searchPlaceholder": {
+    "message": "Search keywords in transcript..."
+  },
+  "yt_trackTitle": {
+    "message": "Caption language track"
+  },
+  "yt_onlyMatches": {
+    "message": "Only matches"
+  },
+  "yt_timestamps": {
+    "message": "Timestamps"
+  },
+  "yt_paragraphs": {
+    "message": "Paragraphs"
+  },
+  "yt_ready": {
+    "message": "Ready"
+  },
+  "yt_copyClean": {
+    "message": "Copy Clean"
+  },
+  "yt_copied": {
+    "message": "Copied!"
+  },
+  "yt_copyFailed": {
+    "message": "Copy failed"
+  },
+  "yt_downloadTxt": {
+    "message": "Download TXT"
+  },
+  "yt_downloadMd": {
+    "message": "Download MD"
+  },
+  "yt_downloadSrt": {
+    "message": "Download SRT"
+  },
+  "yt_savedTxt": {
+    "message": "Saved TXT"
+  },
+  "yt_savedMd": {
+    "message": "Saved MD"
+  },
+  "yt_savedSrt": {
+    "message": "Saved SRT"
+  },
+  "yt_actionBtnTitle": {
+    "message": "Search, copy & download video transcript (TXT / MD / SRT)"
+  },
+  "yt_openFirst": {
+    "message": "Open any YouTube video (/watch or /shorts) first, then click this icon or the \"Transcript\" button below the video."
+  }
+}

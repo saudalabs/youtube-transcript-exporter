@@ -1,0 +1,236 @@
+{
+  "yt_manifestDescription": {
+    "message": "Pesquise, copie e exporte transcrições do YouTube em TXT, Markdown ou SRT, com ou sem marcas de tempo. 100% local e grátis."
+  },
+  "yt_name": {
+    "message": "YouTube Transcript Exporter"
+  },
+  "yt_popupSub": {
+    "message": "100% local · Nenhum dado coletado"
+  },
+  "yt_popupIntro": {
+    "message": "Abra qualquer vídeo do YouTube para pesquisar, copiar e baixar a transcrição:"
+  },
+  "yt_popupItem1": {
+    "message": "Clique em **Transcrição** abaixo do vídeo (ao lado de Gostei / Compartilhar)"
+  },
+  "yt_popupItem2": {
+    "message": "Ou clique no ícone **CC+** na barra do player do vídeo"
+  },
+  "yt_popupItem3": {
+    "message": "Ou clique neste ícone da barra enquanto assiste a um vídeo"
+  },
+  "yt_popupOpen": {
+    "message": "Abrir o YouTube ↗"
+  },
+  "yt_popupKofi": {
+    "message": "☕ Apoie no Ko-fi ↗"
+  },
+  "yt_popupIndie": {
+    "message": "☕ SaudaLabs · Indie"
+  },
+  "yt_unknownTrack": {
+    "message": "Desconhecido"
+  },
+  "yt_videoFallback": {
+    "message": "Vídeo do YouTube ($1)"
+  },
+  "yt_scopeMatchOne": {
+    "message": "$1 linha correspondente"
+  },
+  "yt_scopeMatchMany": {
+    "message": "$1 linhas correspondentes"
+  },
+  "yt_scopeAllOne": {
+    "message": "$1 linha"
+  },
+  "yt_scopeAllMany": {
+    "message": "todas as $1 linhas"
+  },
+  "yt_styleTs": {
+    "message": "com marcas de tempo [MM:SS]"
+  },
+  "yt_stylePara": {
+    "message": "agrupadas em parágrafos limpos (sem marcas de tempo)"
+  },
+  "yt_styleLines": {
+    "message": "uma linha por legenda (sem marcas de tempo)"
+  },
+  "yt_helpCopyTitle": {
+    "message": "Copiar limpo para a área de transferência — $1"
+  },
+  "yt_helpCopyBody": {
+    "message": "Copia $1 $2 direto para a área de transferência, pronto para colar no Docs, no Notion ou em chats de IA. Nenhum arquivo é baixado."
+  },
+  "yt_helpTxtTitle": {
+    "message": "Texto simples (.txt) — $1"
+  },
+  "yt_helpTxtBody": {
+    "message": "Baixa um arquivo .txt leve com $1 $2. Abre no Bloco de Notas, no Word ou em qualquer editor de texto."
+  },
+  "yt_helpMdTitle": {
+    "message": "Markdown (.md) — $1"
+  },
+  "yt_helpMdBody": {
+    "message": "Ideal para Obsidian, Notion ou anotações de estudo. Inclui título do vídeo, canal, link e $1."
+  },
+  "yt_helpMdLinks": {
+    "message": "links clicáveis do YouTube com marca de tempo [MM:SS] em cada linha"
+  },
+  "yt_helpSrtTitle": {
+    "message": "Legendas (.srt) — $1"
+  },
+  "yt_helpSrtBody": {
+    "message": "Arquivo de legenda padrão com tempos exatos de início --> fim (00:00:00,000). Pronto para editores de vídeo (Premiere, DaVinci, CapCut, VLC)."
+  },
+  "yt_helpReadyTitle": {
+    "message": "Pronto para exportar $1"
+  },
+  "yt_helpDefaultBody": {
+    "message": "Passe o mouse sobre um botão de exportação acima para ver qual arquivo ele cria e quais textos e marcas de tempo entram."
+  },
+  "yt_openTitle": {
+    "message": "Abrir o YouTube Transcript Exporter"
+  },
+  "yt_transcript": {
+    "message": "Transcrição"
+  },
+  "yt_openBtnTitle": {
+    "message": "Pesquise, copie e exporte a transcrição deste vídeo"
+  },
+  "yt_collapseTitle": {
+    "message": "Recolher o botão para a borda da tela"
+  },
+  "yt_collapseLabel": {
+    "message": "Recolher botão"
+  },
+  "yt_kofiTitle": {
+    "message": "☕ 100% grátis, aberto e privado, feito por um criador independente (SaudaLabs)"
+  },
+  "yt_kofiText": {
+    "message": "Economizou tempo ou quer um recurso novo ou um ajuste sob medida? Diga oi ou apoie o desenvolvimento no Ko-fi."
+  },
+  "yt_kofiSupport": {
+    "message": "☕ Apoie ou peça no Ko-fi ↗"
+  },
+  "yt_kofiDismiss": {
+    "message": "Dispensar o cartão de apoio"
+  },
+  "yt_localNote": {
+    "message": "100% local no seu navegador · Nenhum dado coletado"
+  },
+  "yt_kofiSupportMini": {
+    "message": "☕ Apoie ou peça recursos no Ko-fi ↗"
+  },
+  "yt_badge": {
+    "message": "100% local · Sem rastreamento"
+  },
+  "yt_statsLoading": {
+    "message": "Carregando transcrição..."
+  },
+  "yt_loadingBody": {
+    "message": "Buscando as faixas de transcrição direto no YouTube..."
+  },
+  "yt_statsUnavailable": {
+    "message": "Transcrição indisponível"
+  },
+  "yt_retry": {
+    "message": "Tentar de novo"
+  },
+  "yt_readPanel": {
+    "message": "Ler do painel do YouTube"
+  },
+  "yt_statsZero": {
+    "message": "0 trechos"
+  },
+  "yt_noLines": {
+    "message": "Nenhuma linha de transcrição encontrada para este vídeo."
+  },
+  "yt_statsMatchOne": {
+    "message": "$1 linha correspondente de $2 · $3 palavras"
+  },
+  "yt_statsMatchMany": {
+    "message": "$1 linhas correspondentes de $2 · $3 palavras"
+  },
+  "yt_statsLines": {
+    "message": "$1 linhas · $2 palavras"
+  },
+  "yt_noMatch": {
+    "message": "Nenhuma linha corresponde a \"$1\"."
+  },
+  "yt_jumpTo": {
+    "message": "Ir para $1 no vídeo"
+  },
+  "yt_showMore": {
+    "message": "Mostrar mais linhas (faltam $1; as exportações sempre incluem as $2)"
+  },
+  "yt_defaultTrack": {
+    "message": "Faixa padrão"
+  },
+  "yt_autoSuffix": {
+    "message": " (automática)"
+  },
+  "yt_errBlocked": {
+    "message": "O YouTube bloqueou o download direto das legendas desta faixa. Clique em \"Ler do painel do YouTube\" para capturá-las direto da página."
+  },
+  "yt_errNoPanel": {
+    "message": "Não encontrei um painel de transcrição neste vídeo. Confira se o vídeo tem legendas ou transcrição ativadas no YouTube."
+  },
+  "yt_errNoCaptions": {
+    "message": "Não encontrei legendas nem transcrição para este vídeo. Se ele tiver legendas, clique em \"Ler do painel do YouTube\" ou em \"Tentar de novo\"."
+  },
+  "yt_close": {
+    "message": "Fechar (Esc)"
+  },
+  "yt_searchPlaceholder": {
+    "message": "Pesquise palavras na transcrição..."
+  },
+  "yt_trackTitle": {
+    "message": "Idioma da legenda"
+  },
+  "yt_onlyMatches": {
+    "message": "Só resultados"
+  },
+  "yt_timestamps": {
+    "message": "Marcas de tempo"
+  },
+  "yt_paragraphs": {
+    "message": "Parágrafos"
+  },
+  "yt_ready": {
+    "message": "Pronto"
+  },
+  "yt_copyClean": {
+    "message": "Copiar limpo"
+  },
+  "yt_copied": {
+    "message": "Copiado!"
+  },
+  "yt_copyFailed": {
+    "message": "Falha ao copiar"
+  },
+  "yt_downloadTxt": {
+    "message": "Baixar TXT"
+  },
+  "yt_downloadMd": {
+    "message": "Baixar MD"
+  },
+  "yt_downloadSrt": {
+    "message": "Baixar SRT"
+  },
+  "yt_savedTxt": {
+    "message": "TXT salvo"
+  },
+  "yt_savedMd": {
+    "message": "MD salvo"
+  },
+  "yt_savedSrt": {
+    "message": "SRT salvo"
+  },
+  "yt_actionBtnTitle": {
+    "message": "Pesquise, copie e baixe a transcrição do vídeo (TXT / MD / SRT)"
+  },
+  "yt_openFirst": {
+    "message": "Abra primeiro um vídeo do YouTube (/watch ou /shorts) e depois clique neste ícone ou no botão \"Transcrição\" abaixo do vídeo."
+  }
+}
