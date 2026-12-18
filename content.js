@@ -1,11 +1,16 @@
 (() => {
+  // Everything lives in one function scope, so YouTube's own scripts never see our variables
+  // and we never trip over theirs. It is the polite way to be a guest on someone else's page.
   'use strict';
 
+  // Injected twice? Then the second copy leaves quietly. Two exporters would just argue.
   if (window.__YT_TRANSCRIPT_EXPORTER_LOADED__) return;
   window.__YT_TRANSCRIPT_EXPORTER_LOADED__ = true;
 
+  // The tip jar. It opens in a new tab and never follows you around.
   const KOFI_URL = 'https://ko-fi.com/saudalabs';
 
+  // localStorage keys for the little preferences we remember (button hidden, timestamps on, ...).
   const STORAGE_KEYS = {
     btnHidden: 'yt_te_btn_hidden',
     kofiDismissed: 'yt_te_kofi_dismissed',
@@ -18,8 +23,10 @@
     ? content.fetch.bind(content)
     : fetch;
 
+  // Poor man's pause button, used when waiting for YouTube's panels to appear.
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  // Firefox calls it browser, Chromium calls it chrome. Same i18n, different coat.
   const i18nApi = (typeof browser !== 'undefined' && browser.i18n)
     ? browser.i18n
     : (typeof chrome !== 'undefined' && chrome.i18n ? chrome.i18n : null);
@@ -33,6 +40,7 @@
     return msg || key;
   }
 
+  // Browser language, used so big numbers look familiar to the reader.
   function uiLang() {
     try {
       return (i18nApi && i18nApi.getUILanguage()) || navigator.language || 'en-US';
@@ -41,6 +49,7 @@
     }
   }
 
+  // Tiny on/off preferences kept in localStorage. Private browsing may refuse; we shrug and carry on.
   function readPref(key, fallback = false) {
     try {
       const v = localStorage.getItem(key);
@@ -57,6 +66,7 @@
     } catch (_) {}
   }
 
+  // Lowercase and strip accents, so searching "cafe" also finds "café" (and nobody has to care).
   function normalizeSearch(str) {
     return (str || '')
       .toLowerCase()
@@ -64,8 +74,12 @@
       .replace(/[\u0300-\u036f]/g, '');
   }
 
+  // The few named HTML entities captions actually use. The list is short because captions are not poetry.
   const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
+  // Decodes entities with one regex pass instead of building a throw-away HTML document per caption line
+  // (a long video has thousands of lines, and the page would feel every one of them).
+  // It also avoids parsing text as HTML, which would swallow things like "a<b and c>d".
   function decodeHtmlEntities(str) {
     if (!str) return '';
     let out = String(str);
@@ -85,6 +99,7 @@
     return out.replace(/<\/?[biu]>|<\/?font[^>]*>/gi, '');
   }
 
+  // Decode, drop zero-width spaces, squash whitespace. Captions arrive messier than a desk before an exam.
   function cleanText(str) {
     return decodeHtmlEntities(str)
       .replace(/\u200b/g, '')
@@ -92,6 +107,7 @@
       .trim();
   }
 
+  // Video id from the address bar: /watch?v=..., /shorts/... or /live/.... Returns null on pages with no video.
   function getVideoId() {
     try {
       const url = new URL(location.href);
@@ -107,6 +123,7 @@
     return null;
   }
 
+  // Seconds to 1:23 or 1:02:03, the way YouTube shows them.
   function formatTimestamp(seconds) {
     const total = Math.max(0, Math.floor(seconds || 0));
     const h = Math.floor(total / 3600);
@@ -116,6 +133,7 @@
     return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
   }
 
+  // SRT is picky: HH:MM:SS,mmm with a comma. Yes, a comma. Do not ask.
   function formatSrtTime(seconds) {
     const msTotal = Math.max(0, Math.round((seconds || 0) * 1000));
     const h = Math.floor(msTotal / 3600000);
@@ -126,6 +144,7 @@
     return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`;
   }
 
+  // The reverse trip: "1:02:03" back to seconds, for lines scraped from YouTube's own panel.
   function parseTimestampToSeconds(str) {
     const parts = String(str || '').trim().split(':').map((p) => Number(p));
     if (parts.some((n) => Number.isNaN(n))) return 0;
@@ -135,6 +154,7 @@
     return 0;
   }
 
+  // Strips characters operating systems dislike in file names and keeps it a sensible length.
   function safeFilename(str) {
     const cleaned = String(str || 'youtube-transcript')
       .replace(/[<>:"/\\|?*\x00-\x1f]/g, ' ')
@@ -144,6 +164,7 @@
     return cleaned || 'youtube-transcript';
   }
 
+  // Modern clipboard first; if the page refuses, the old hidden-textarea trick still works.
   async function copyToClipboard(text) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -168,6 +189,7 @@
     }
   }
 
+  // Saves text as a file without a server: a temporary link, one click, then clean up.
   function downloadBlob(filename, contentStr, mimeType) {
     const blob = new Blob([contentStr], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -180,6 +202,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
+  // Shorthand for making an element. textContent only, never innerHTML.
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -188,6 +211,8 @@
   }
 
   // ---------- Robust JSON extraction helper ----------
+  // Pulls a JSON object out of page source after a marker by counting braces and respecting strings.
+  // A regex would be shorter, and wrong the first time a caption name contains a curly brace.
   function extractJsonObjectAfter(source, marker) {
     const idx = source.indexOf(marker);
     if (idx === -1) return null;
@@ -227,6 +252,7 @@
   }
 
   // ---------- Player Response & Caption Tracks Discovery ----------
+  // Title and channel as shown on the page, used until YouTube's own data arrives.
   function getMetaFromDom(videoId) {
     const titleEl =
       document.querySelector('h1.ytd-watch-metadata yt-formatted-string') ||
@@ -253,6 +279,8 @@
     };
   }
 
+  // Copies only the plain data we need (caption tracks, title, author) out of YouTube's player response.
+  // In Firefox that object lives on the page's side, so copying keeps us out of trouble.
   function clonePlayerTracks(playerResp) {
     if (!playerResp) return null;
     try {
@@ -292,6 +320,8 @@
     }
   }
 
+  // Method 1 and 2: ask the player that is already on the page. It is the freshest source after
+  // in-page navigation, but it is only reachable through wrappedJSObject, which exists in Firefox.
   function getLivePlayerInfo(expectedVideoId) {
     // Method 1: #movie_player.getPlayerResponse() via wrappedJSObject (always fresh on SPA nav)
     try {
@@ -320,6 +350,8 @@
     return null;
   }
 
+  // Method 3: download the watch page and cut the player response out of its HTML.
+  // Any network failure just means "nothing found", so the next method gets its turn.
   async function fetchWatchPagePlayerInfo(videoId) {
     try {
       const res = await pageFetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
@@ -343,6 +375,8 @@
     return null;
   }
 
+  // Method 4: ask YouTube's own player endpoint, pretending to be an Android app first and the web
+  // client second. Different clients get different answers, so we try both.
   async function fetchInnertubePlayerInfo(videoId) {
     let apiKey = null;
     let clientVersion = '2.20250201.00.00';
@@ -391,6 +425,7 @@
   }
 
   // ---------- Caption Track Parsing (json3 + XML) ----------
+  // Reads the json3 caption format: events with segments. Plain text, no markup to decode.
   function parseJson3(data) {
     if (!data || !Array.isArray(data.events)) return [];
     const out = [];
@@ -406,6 +441,7 @@
     return mergeDuplicateTimestamps(out);
   }
 
+  // Reads the older XML caption formats (<text> and <p>/<s>). Text can be escaped twice, hence cleanText.
   function parseCaptionXml(xmlText) {
     if (!xmlText || !xmlText.trim()) return [];
     const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
@@ -441,6 +477,8 @@
     return [];
   }
 
+  // Drops back-to-back copies of the same line at the same moment (auto-captions love an echo)
+  // and adds the normalised text used for searching.
   function mergeDuplicateTimestamps(segments) {
     const result = [];
     for (const seg of segments) {
@@ -458,6 +496,8 @@
     return result;
   }
 
+  // Downloads one caption track, trying json3, then srv3, then whatever YouTube gives by default.
+  // The first format that yields lines wins.
   async function fetchTrackSegments(baseUrl) {
     const cleanBase = baseUrl.replace(/&fmt=[^&]+/g, '');
     const candidates = [
@@ -485,6 +525,8 @@
   }
 
   // ---------- Native YouTube Transcript Panel DOM Fallback ----------
+  // Last resort: read lines straight from YouTube's transcript panel, in both its old and new markup.
+  // Panel lines carry no duration, so each one lasts until the next begins (capped at 10 s).
   function scrapeRenderedTranscriptDom() {
     const out = [];
     const oldSegments = document.querySelectorAll('ytd-transcript-segment-renderer');
@@ -522,6 +564,8 @@
     return out;
   }
 
+  // Reads the panel if it is open; otherwise opens the description, presses "Show transcript"
+  // (in a few languages) and waits up to about five seconds for lines to show up.
   async function tryOpenAndScrapeNativeTranscript() {
     const existing = scrapeRenderedTranscriptDom();
     if (existing.length > 0) return existing;
@@ -550,6 +594,7 @@
     return [];
   }
 
+  // Jumps the video to a time when you click a timestamp in the list.
   function seekYouTubePlayer(seconds) {
     const video = document.querySelector('video.html5-main-video, video');
     if (video) {
@@ -561,6 +606,8 @@
   }
 
   // ---------- Formatters (TXT / Markdown / SRT) ----------
+  // Glues lines into paragraphs: a long silence starts a new one, and so does a sentence end
+  // once it is long enough. The break goes before the line that follows the pause.
   function groupIntoParagraphs(segments) {
     if (!segments.length) return '';
     const paragraphs = [];
@@ -592,6 +639,7 @@
     return paragraphs.join('\n\n');
   }
 
+  // Plain text: timestamps, or paragraphs, or one line per caption.
   function formatPlainText(segments, meta, includeTs, mergePara) {
     if (includeTs) {
       return segments.map((s) => `[${formatTimestamp(s.start)}] ${s.text}`).join('\n');
@@ -602,6 +650,8 @@
     return segments.map((s) => s.text).join('\n');
   }
 
+  // Markdown with a small header. With timestamps, each one links to that moment on YouTube.
+  // The labels stay in English on purpose so files look the same for everyone.
   function formatMarkdown(segments, meta, trackLabel, includeTs, mergePara) {
     const lines = [
       `# ${meta.title}`,
@@ -632,6 +682,7 @@
     return lines.join('\n');
   }
 
+  // Standard subtitles. Each line ends where the next starts, so subtitles never overlap.
   function formatSrt(segments) {
     const blocks = [];
     for (let i = 0; i < segments.length; i++) {
@@ -646,6 +697,7 @@
   }
 
   // ---------- Scoped Styles ----------
+  // All CSS lives here, prefixed yt-te- so it cannot touch YouTube's own styling (and vice versa).
   const STYLES = `
     /* Native YouTube action-bar & player-controls buttons */
     .yt-te-native-btn {
@@ -1095,6 +1147,7 @@
     .yt-te-footer-mini a:hover { text-decoration: underline; }
   `;
 
+  // Adds the stylesheet once.
   function injectStyles() {
     if (document.getElementById('yt-te-styles')) return;
     const style = document.createElement('style');
@@ -1104,6 +1157,7 @@
   }
 
   // ---------- App State ----------
+  // Which video the address bar says we are on, and which one the shown transcript belongs to.
   let currentVideoId = null;
   let loadedVideoId = null;
   let videoMeta = { videoId: '', title: '', channel: '', url: '' };
@@ -1121,6 +1175,8 @@
   let hoveredExportKind = null;
   let renderLimit = 120;
   let searchTimer = null;
+  // Ticket number of the newest load. A load that wakes up holding an old ticket knows the page
+  // moved on and quietly throws its results away.
   let loadSeq = 0;
 
   // DOM refs
@@ -1143,6 +1199,7 @@
   let mdBtn = null;
   let srtBtn = null;
 
+  // Text for the explanation bar: it changes with whichever button the mouse is hovering.
   function getExportHelpInfo(kind) {
     const { list } = getActiveSegments();
     const count = list.length;
@@ -1183,6 +1240,7 @@
     };
   }
 
+  // Pushes the current help text into the bar.
   function updateExportHelpUI() {
     if (!helpTitleEl || !helpBodyEl) return;
     const info = getExportHelpInfo(hoveredExportKind);
@@ -1190,6 +1248,7 @@
     helpBodyEl.textContent = info.body;
   }
 
+  // The floating button, in its normal or tucked-away form.
   function renderLauncher() {
     if (!launcher) return;
     launcher.replaceChildren();
@@ -1230,6 +1289,7 @@
     launcher.appendChild(pill);
   }
 
+  // Ko-fi card the first time; after it is dismissed, a single discreet line.
   function renderFooter() {
     if (!footerArea) return;
     footerArea.replaceChildren();
@@ -1273,6 +1333,7 @@
     }
   }
 
+  // Wraps search matches in <mark>. Built from text nodes, so caption text can never become markup.
   function buildHighlightedNodes(text, query) {
     const frag = document.createDocumentFragment();
     if (!query) {
@@ -1307,6 +1368,7 @@
     return frag;
   }
 
+  // The lines to show and export: everything, or only the matches when "Only matches" is on.
   function getActiveSegments() {
     const normQ = normalizeSearch(searchQuery.trim());
     if (!normQ) return { list: segments, matchCount: segments.length };
@@ -1317,6 +1379,7 @@
     };
   }
 
+  // Buttons are off while loading or when there is nothing to export.
   function updateExportButtonsState() {
     const { list } = getActiveSegments();
     const disabled = isLoading || list.length === 0;
@@ -1329,6 +1392,8 @@
     updateExportHelpUI();
   }
 
+  // Draws whichever state we are in: loading, error, empty or the list. Only the first batch of lines
+  // is rendered; the exports always contain everything.
   function renderBody() {
     if (!bodyArea) return;
     bodyArea.replaceChildren();
@@ -1424,6 +1489,7 @@
     updateExportButtonsState();
   }
 
+  // Fills the language menu. Auto-generated tracks get an "(auto)" tag.
   function populateTrackSelector() {
     trackSelect.replaceChildren();
     if (!tracks.length) {
@@ -1443,10 +1509,12 @@
     });
   }
 
+  // True when a newer load started or the video changed while we were waiting on the network.
   function isStaleLoad(my, vid) {
     return my !== loadSeq || getVideoId() !== vid;
   }
 
+  // Loads the language picked in the menu, with the native panel as a backup.
   async function selectAndLoadTrack(index) {
     if (!tracks[index]) return;
     const my = ++loadSeq;
@@ -1476,6 +1544,7 @@
     renderBody();
   }
 
+  // The "Read from YouTube Panel" button: skip the downloads and scrape what the page shows.
   async function loadViaNativePanel() {
     const my = ++loadSeq;
     const vid = getVideoId();
@@ -1494,6 +1563,9 @@
     renderBody();
   }
 
+  // The main load: try each source for the track list in order of freshness, fetch the preferred track
+  // (a manual one if there is one), and fall back to the native panel. After every wait it checks
+  // whether it is still the current load.
   async function loadCurrentVideoTranscript(forceReload = false) {
     const vid = getVideoId();
     if (!vid) return;
@@ -1554,8 +1626,11 @@
     renderBody();
   }
 
+  // Remembers each button's real label while it is showing a temporary one, so two quick clicks
+  // cannot leave it stuck on "Copied!" forever.
   const flashState = new WeakMap();
 
+  // Shows a short confirmation on a button, then puts the original label back.
   function flashButton(btn, label) {
     const prev = flashState.get(btn);
     const orig = prev ? prev.orig : btn.textContent;
@@ -1568,6 +1643,7 @@
     flashState.set(btn, { orig, timer });
   }
 
+  // Builds the main window once; after that it is only hidden and shown.
   function buildModal() {
     if (backdrop) return;
     backdrop = el('div');
@@ -1741,6 +1817,7 @@
     renderFooter();
   }
 
+  // Shows the window and starts loading this video's transcript.
   function openModal() {
     buildModal();
     backdrop.classList.add('yt-te-open');
@@ -1750,10 +1827,14 @@
     }, 60);
   }
 
+  // Hides the window. Nothing is destroyed, the data stays.
   function closeModal() {
     if (backdrop) backdrop.classList.remove('yt-te-open');
   }
 
+  // Puts a Transcript button next to Like / Share and a small badge in the player controls.
+  // YouTube rebuilds those bars whenever it feels like it, so this runs repeatedly and
+  // re-attaches what went missing.
   function mountNativeButtons() {
     const vid = getVideoId();
     const isWatchPage = location.pathname === '/watch' || location.pathname.startsWith('/live/');
@@ -1819,6 +1900,8 @@
     return actionBarMounted || playerMounted;
   }
 
+  // YouTube is a single-page app and never really reloads, so this runs on a timer and after
+  // navigation to notice a new video and keep the buttons in place.
   function syncRoute() {
     const vid = getVideoId();
     const changed = vid !== currentVideoId;
@@ -1834,6 +1917,7 @@
     }
   }
 
+  // Answers the toolbar icon: open the window, or explain that a video is needed first.
   function registerToolbarListener() {
     const api = typeof browser !== 'undefined' ? browser : (typeof chrome !== 'undefined' ? chrome : null);
     if (!api || !api.runtime || !api.runtime.onMessage) return;
@@ -1851,6 +1935,7 @@
     });
   }
 
+  // Start-up: styles, floating button, toolbar listener, then keep an eye on the route.
   function init() {
     injectStyles();
     launcher = el('div');
@@ -1870,4 +1955,6 @@
   } else {
     init();
   }
+  // You read the whole file. That deserves a coffee, and the Ko-fi link above is right there.
+
 })();
