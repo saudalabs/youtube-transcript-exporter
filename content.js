@@ -43,14 +43,25 @@
       .replace(/[\u0300-\u036f]/g, '');
   }
 
+  const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
   function decodeHtmlEntities(str) {
     if (!str) return '';
-    try {
-      const doc = new DOMParser().parseFromString(String(str), 'text/html');
-      return (doc.body && doc.body.textContent) ? doc.body.textContent : String(str);
-    } catch (_) {
-      return String(str);
+    let out = String(str);
+    if (out.includes('&')) {
+      out = out.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (m, dec, hex, name) => {
+        if (name) return NAMED_ENTITIES[name.toLowerCase()];
+        const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
+        if (!(code > 0 && code <= 0x10ffff)) return m;
+        try {
+          return String.fromCodePoint(code);
+        } catch (_) {
+          return m;
+        }
+      });
     }
+    // Only exact formatting tags go away, so text like "a<b and c>d" survives
+    return out.replace(/<\/?[biu]>|<\/?font[^>]*>/gi, '');
   }
 
   function cleanText(str) {
@@ -289,23 +300,25 @@
   }
 
   async function fetchWatchPagePlayerInfo(videoId) {
-    const res = await pageFetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
-      credentials: 'include',
-    });
-    if (!res.ok) return null;
-    const html = await res.text();
-    const markers = [
-      'var ytInitialPlayerResponse = ',
-      'window["ytInitialPlayerResponse"] = ',
-      'ytInitialPlayerResponse = ',
-    ];
-    for (const m of markers) {
-      const obj = extractJsonObjectAfter(html, m);
-      if (obj) {
-        const info = clonePlayerTracks(obj);
-        if (info && info.tracks.length > 0) return info;
+    try {
+      const res = await pageFetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
+        credentials: 'include',
+      });
+      if (!res.ok) return null;
+      const html = await res.text();
+      const markers = [
+        'var ytInitialPlayerResponse = ',
+        'window["ytInitialPlayerResponse"] = ',
+        'ytInitialPlayerResponse = ',
+      ];
+      for (const m of markers) {
+        const obj = extractJsonObjectAfter(html, m);
+        if (obj) {
+          const info = clonePlayerTracks(obj);
+          if (info && info.tracks.length > 0) return info;
+        }
       }
-    }
+    } catch (_) {}
     return null;
   }
 
@@ -538,11 +551,17 @@
       const prev = i > 0 ? segments[i - 1] : null;
       const gap = prev ? (seg.start - (prev.start + prev.dur)) : 0;
 
+      if (gap > 3.5 && current.length) {
+        paragraphs.push(current.join(' '));
+        current = [];
+        currentLen = 0;
+      }
+
       current.push(seg.text);
       currentLen += seg.text.length + 1;
 
       const endsSentence = /[.!?…]["')\]]*$/.test(seg.text);
-      if ((currentLen >= 340 && endsSentence) || currentLen >= 520 || gap > 3.5) {
+      if ((currentLen >= 340 && endsSentence) || currentLen >= 520) {
         paragraphs.push(current.join(' '));
         current = [];
         currentLen = 0;
@@ -1081,6 +1100,7 @@
   let hoveredExportKind = null;
   let renderLimit = 120;
   let searchTimer = null;
+  let loadSeq = 0;
 
   // DOM refs
   let launcher = null;
@@ -1402,13 +1422,20 @@
     });
   }
 
+  function isStaleLoad(my, vid) {
+    return my !== loadSeq || getVideoId() !== vid;
+  }
+
   async function selectAndLoadTrack(index) {
     if (!tracks[index]) return;
+    const my = ++loadSeq;
+    const vid = getVideoId();
     selectedTrackIndex = index;
     isLoading = true;
     errorMsg = '';
     renderBody();
     const fetched = await fetchTrackSegments(tracks[index].baseUrl);
+    if (isStaleLoad(my, vid)) return;
     if (fetched.length > 0) {
       segments = fetched;
       isLoading = false;
@@ -1417,6 +1444,7 @@
     }
     // Fallback to native panel if timedtext returned empty
     const scraped = await tryOpenAndScrapeNativeTranscript();
+    if (isStaleLoad(my, vid)) return;
     isLoading = false;
     if (scraped.length > 0) {
       segments = scraped;
@@ -1428,10 +1456,13 @@
   }
 
   async function loadViaNativePanel() {
+    const my = ++loadSeq;
+    const vid = getVideoId();
     isLoading = true;
     errorMsg = '';
     renderBody();
     const scraped = await tryOpenAndScrapeNativeTranscript();
+    if (isStaleLoad(my, vid)) return;
     isLoading = false;
     if (scraped.length > 0) {
       segments = scraped;
@@ -1450,6 +1481,7 @@
       return;
     }
 
+    const my = ++loadSeq;
     loadedVideoId = vid;
     renderLimit = 120;
     videoMeta = getMetaFromDom(vid);
@@ -1462,7 +1494,9 @@
 
     let info = getLivePlayerInfo(vid);
     if (!info) info = await fetchWatchPagePlayerInfo(vid);
+    if (isStaleLoad(my, vid)) return;
     if (!info) info = await fetchInnertubePlayerInfo(vid);
+    if (isStaleLoad(my, vid)) return;
 
     if (info) {
       if (info.title) videoMeta.title = info.title;
@@ -1476,6 +1510,7 @@
       selectedTrackIndex = manualIdx >= 0 ? manualIdx : 0;
       populateTrackSelector();
       const fetched = await fetchTrackSegments(tracks[selectedTrackIndex].baseUrl);
+      if (isStaleLoad(my, vid)) return;
       if (fetched.length > 0) {
         segments = fetched;
         isLoading = false;
@@ -1488,6 +1523,7 @@
 
     // Final fallback: YouTube's built-in transcript panel DOM
     const scraped = await tryOpenAndScrapeNativeTranscript();
+    if (isStaleLoad(my, vid)) return;
     isLoading = false;
     if (scraped.length > 0) {
       segments = scraped;
@@ -1497,12 +1533,18 @@
     renderBody();
   }
 
+  const flashState = new WeakMap();
+
   function flashButton(btn, label) {
-    const orig = btn.textContent;
+    const prev = flashState.get(btn);
+    const orig = prev ? prev.orig : btn.textContent;
+    if (prev) clearTimeout(prev.timer);
     btn.textContent = label;
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       btn.textContent = orig;
+      flashState.delete(btn);
     }, 1500);
+    flashState.set(btn, { orig, timer });
   }
 
   function buildModal() {
