@@ -607,6 +607,82 @@
 
   // ---------- Scoped Styles ----------
   const STYLES = `
+    /* Native YouTube action-bar & player-controls buttons */
+    .yt-te-native-btn {
+      appearance: none;
+      border: none;
+      border-radius: 18px;
+      height: 36px;
+      padding: 0 14px;
+      margin-left: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Roboto", "Arial", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 36px;
+      cursor: pointer;
+      white-space: nowrap;
+      vertical-align: middle;
+      background: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
+      color: var(--yt-spec-text-primary, #f1f1f1);
+      transition: background 0.15s ease;
+    }
+    .yt-te-native-btn:hover {
+      background: var(--yt-spec-button-chip-background-hover, rgba(255, 255, 255, 0.2));
+    }
+    .yt-te-native-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ef233c;
+      flex-shrink: 0;
+    }
+    .yt-te-player-btn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: "Roboto", "Arial", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      opacity: 0.9;
+      padding: 0;
+      vertical-align: top;
+    }
+    .yt-te-player-btn:hover { opacity: 1; }
+    .yt-te-player-badge {
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 4px;
+      padding: 1px 4px;
+      line-height: 1.15;
+    }
+
+    /* Export format hover help box (SaudaLabs standard) */
+    .yt-te-help-bar {
+      background: #f8f9fc;
+      border-bottom: 1px solid #e6e8ee;
+      padding: 7px 18px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #4a5364;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .yt-te-help-title {
+      font-weight: 700;
+      color: #1f2532;
+      font-size: 11.5px;
+    }
+
     #yt-te-launcher {
       position: fixed;
       bottom: 22px;
@@ -1002,6 +1078,7 @@
   let kofiDismissed = readPref(STORAGE_KEYS.kofiDismissed, false);
   let isLoading = false;
   let errorMsg = '';
+  let hoveredExportKind = null;
 
   // DOM refs
   let launcher = null;
@@ -1014,12 +1091,61 @@
   let paraCheckbox = null;
   let filterCheckbox = null;
   let statsEl = null;
+  let helpTitleEl = null;
+  let helpBodyEl = null;
   let bodyArea = null;
   let footerArea = null;
   let copyBtn = null;
   let txtBtn = null;
   let mdBtn = null;
   let srtBtn = null;
+
+  function getExportHelpInfo(kind) {
+    const { list } = getActiveSegments();
+    const count = list.length;
+    const scope = searchQuery.trim() && onlyMatches
+      ? `${count} matching line${count === 1 ? '' : 's'}`
+      : `all ${count} line${count === 1 ? '' : 's'}`;
+    const styleNote = includeTimestamps
+      ? 'with [MM:SS] timestamps'
+      : (mergeParagraphs ? 'grouped into clean paragraphs (no timestamps)' : 'one line per caption (no timestamps)');
+
+    if (kind === 'copy') {
+      return {
+        title: `Copy Clean to Clipboard — ${scope}`,
+        body: `Copies ${scope} ${styleNote} straight to your clipboard so you can paste into Docs, Notion, or AI chats — no file downloaded.`,
+      };
+    }
+    if (kind === 'txt') {
+      return {
+        title: `Plain Text (.txt) — ${scope}`,
+        body: `Downloads a lightweight .txt file with ${scope} ${styleNote}. Opens in Notepad, Word, or any text editor.`,
+      };
+    }
+    if (kind === 'md') {
+      return {
+        title: `Markdown (.md) — ${scope}`,
+        body: `Best for Obsidian, Notion, or study notes. Includes video title, channel, link, and ${includeTimestamps ? 'clickable YouTube timestamp links [MM:SS] for every line' : styleNote}.`,
+      };
+    }
+    if (kind === 'srt') {
+      return {
+        title: `Subtitles (.srt) — ${scope}`,
+        body: `Standard subtitle file with exact start --> end timecodes (00:00:00,000). Ready for video editors (Premiere, DaVinci, CapCut, VLC).`,
+      };
+    }
+    return {
+      title: `Ready to export ${scope}`,
+      body: 'Hover over any export button above to see what file format it creates and what text/timestamps are included.',
+    };
+  }
+
+  function updateExportHelpUI() {
+    if (!helpTitleEl || !helpBodyEl) return;
+    const info = getExportHelpInfo(hoveredExportKind);
+    helpTitleEl.textContent = info.title;
+    helpBodyEl.textContent = info.body;
+  }
 
   function renderLauncher() {
     if (!launcher) return;
@@ -1157,6 +1283,7 @@
     srtBtn.disabled = disabled;
     paraCheckbox.disabled = includeTimestamps;
     paraCheckbox.parentElement.style.opacity = includeTimestamps ? '0.45' : '1';
+    updateExportHelpUI();
   }
 
   function renderBody() {
@@ -1485,14 +1612,38 @@
       flashButton(srtBtn, 'Saved SRT');
     };
 
+    const bindHelp = (btn, kind) => {
+      const show = () => {
+        hoveredExportKind = kind;
+        btn.title = getExportHelpInfo(kind).body;
+        updateExportHelpUI();
+      };
+      btn.onmouseenter = show;
+      btn.onfocus = show;
+    };
+    bindHelp(copyBtn, 'copy');
+    bindHelp(txtBtn, 'txt');
+    bindHelp(mdBtn, 'md');
+    bindHelp(srtBtn, 'srt');
+
+    btnGroup.onmouseleave = () => {
+      hoveredExportKind = null;
+      updateExportHelpUI();
+    };
     btnGroup.append(copyBtn, txtBtn, mdBtn, srtBtn);
     actionsBar.append(statsEl, btnGroup);
+
+    // Hover export explanation bar
+    const helpBar = el('div', 'yt-te-help-bar');
+    helpTitleEl = el('div', 'yt-te-help-title', '');
+    helpBodyEl = el('div', '', '');
+    helpBar.append(helpTitleEl, helpBodyEl);
 
     // Body & Footer
     bodyArea = el('div', 'yt-te-body');
     footerArea = el('div', 'yt-te-footer');
 
-    modal.append(header, toolbar, actionsBar, bodyArea, footerArea);
+    modal.append(header, toolbar, actionsBar, helpBar, bodyArea, footerArea);
     backdrop.appendChild(modal);
     document.body.appendChild(backdrop);
 
@@ -1518,17 +1669,101 @@
     if (backdrop) backdrop.classList.remove('yt-te-open');
   }
 
+  function mountNativeButtons() {
+    const vid = getVideoId();
+    const isWatchPage = location.pathname === '/watch' || location.pathname.startsWith('/live/');
+
+    // 1) Action bar button below video (next to Like / Share / Download)
+    let actionBarMounted = false;
+    if (vid && isWatchPage) {
+      const container =
+        document.querySelector('ytd-watch-metadata #actions #top-level-buttons-computed') ||
+        document.querySelector('ytd-watch-metadata #menu #top-level-buttons-computed') ||
+        document.querySelector('#actions-inner #top-level-buttons-computed');
+      if (container) {
+        let btn = document.getElementById('yt-te-actionbar-btn');
+        if (!btn) {
+          btn = el('button', 'yt-te-native-btn');
+          btn.id = 'yt-te-actionbar-btn';
+          btn.type = 'button';
+          btn.title = 'Search, copy & download video transcript (TXT / MD / SRT)';
+          btn.append(el('span', 'yt-te-native-dot'), el('span', '', 'Transcript'));
+          btn.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openModal();
+          };
+          container.appendChild(btn);
+        } else if (btn.parentElement !== container) {
+          container.appendChild(btn);
+        }
+        actionBarMounted = true;
+      }
+    } else {
+      const oldActionBtn = document.getElementById('yt-te-actionbar-btn');
+      if (oldActionBtn) oldActionBtn.remove();
+    }
+
+    // 2) Subtle CC+ button inside video player right controls (next to Autoplay / CC / Settings)
+    let playerMounted = false;
+    if (vid && isWatchPage) {
+      const rightControls = document.querySelector('#movie_player .ytp-right-controls');
+      if (rightControls) {
+        let pbtn = document.getElementById('yt-te-player-btn');
+        if (!pbtn) {
+          pbtn = el('button', 'ytp-button yt-te-player-btn');
+          pbtn.id = 'yt-te-player-btn';
+          pbtn.type = 'button';
+          pbtn.title = 'Open YouTube Transcript Exporter';
+          pbtn.setAttribute('aria-label', 'Open YouTube Transcript Exporter');
+          pbtn.appendChild(el('span', 'yt-te-player-badge', 'TXT'));
+          pbtn.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openModal();
+          };
+          rightControls.insertBefore(pbtn, rightControls.firstChild);
+        }
+        playerMounted = true;
+      }
+    } else {
+      const oldPlayerBtn = document.getElementById('yt-te-player-btn');
+      if (oldPlayerBtn) oldPlayerBtn.remove();
+    }
+
+    return actionBarMounted || playerMounted;
+  }
+
   function syncRoute() {
     const vid = getVideoId();
     const changed = vid !== currentVideoId;
     currentVideoId = vid;
+    const nativeMounted = mountNativeButtons();
     if (launcher) {
-      launcher.classList.toggle('yt-te-visible', Boolean(vid));
+      // Show floating pill ONLY as fallback (e.g. Shorts or mobile) when native watch buttons are absent
+      launcher.classList.toggle('yt-te-visible', Boolean(vid) && !nativeMounted);
     }
     if (changed && backdrop && backdrop.classList.contains('yt-te-open')) {
       if (vid) loadCurrentVideoTranscript(true);
       else closeModal();
     }
+  }
+
+  function registerToolbarListener() {
+    const api = typeof browser !== 'undefined' ? browser : (typeof chrome !== 'undefined' ? chrome : null);
+    if (!api || !api.runtime || !api.runtime.onMessage) return;
+    api.runtime.onMessage.addListener((msg) => {
+      if (!msg || msg.type !== 'SAUDALABS_YT_OPEN') return undefined;
+      const vid = getVideoId();
+      if (!vid) {
+        return Promise.resolve({
+          opened: false,
+          reason: 'Open any YouTube video (/watch or /shorts) first, then click this icon or the "Transcript" button below the video.',
+        });
+      }
+      openModal();
+      return Promise.resolve({ opened: true });
+    });
   }
 
   function init() {
@@ -1537,10 +1772,11 @@
     launcher.id = 'yt-te-launcher';
     document.body.appendChild(launcher);
     renderLauncher();
+    registerToolbarListener();
     syncRoute();
 
-    window.addEventListener('yt-navigate-finish', () => setTimeout(syncRoute, 150));
-    window.addEventListener('popstate', () => setTimeout(syncRoute, 150));
+    window.addEventListener('yt-navigate-finish', () => setTimeout(syncRoute, 200));
+    window.addEventListener('popstate', () => setTimeout(syncRoute, 200));
     setInterval(syncRoute, 800);
   }
 
