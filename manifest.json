@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "name": "YouTube Transcript Exporter – Search, Copy & Download",
+  "name": "YouTube Transcript Exporter – Copy & SRT",
   "version": "1.0.0",
   "description": "Search, copy, and export YouTube video transcripts with or without timestamps. Download clean TXT, Markdown, or SRT subtitles. 100% local & free.",
   "icons": {
