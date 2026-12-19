@@ -48,13 +48,13 @@
     "message": "all $1 lines"
   },
   "yt_styleTs": {
-    "message": "with [MM:SS] timestamps"
+    "message": "one line per caption, with [MM:SS] times"
   },
   "yt_stylePara": {
-    "message": "grouped into clean paragraphs (no timestamps)"
+    "message": "in paragraphs, no timestamps"
   },
   "yt_styleLines": {
-    "message": "one line per caption (no timestamps)"
+    "message": "one line per caption, no timestamps"
   },
   "yt_helpCopyTitle": {
     "message": "Copy Clean to Clipboard — $1"
@@ -81,13 +81,13 @@
     "message": "Subtitles (.srt) — $1"
   },
   "yt_helpSrtBody": {
-    "message": "Standard subtitle file with exact start --> end timecodes (00:00:00,000). Ready for video editors (Premiere, DaVinci, CapCut, VLC)."
+    "message": "Standard subtitle file with exact start --> end timecodes (00:00:00,000). Ready for video editors (Premiere, DaVinci, CapCut, VLC). Timestamps and paragraphs do not change this file."
   },
   "yt_helpReadyTitle": {
     "message": "Ready to export $1"
   },
   "yt_helpDefaultBody": {
-    "message": "Hover over any export button above to see what file format it creates and what text/timestamps are included."
+    "message": "Hover any option or button above to see what it does. The list below shows exactly what will be copied or saved as TXT."
   },
   "yt_openTitle": {
     "message": "Open YouTube Transcript Exporter"
@@ -189,13 +189,13 @@
     "message": "Caption language track"
   },
   "yt_onlyMatches": {
-    "message": "Only matches"
+    "message": "Only what I searched"
   },
   "yt_timestamps": {
     "message": "Timestamps"
   },
   "yt_paragraphs": {
-    "message": "Paragraphs"
+    "message": "Join into paragraphs"
   },
   "yt_ready": {
     "message": "Ready"
@@ -232,5 +232,20 @@
   },
   "yt_openFirst": {
     "message": "Open any YouTube video (/watch or /shorts) first, then click this icon or the \"Transcript\" button below the video."
+  },
+  "yt_onlyMatchesTip": {
+    "message": "Shows and exports only the lines that contain the word you searched for. Type something in the search box to use it."
+  },
+  "yt_timestampsTip": {
+    "message": "Puts the time before each piece of text, like [02:15]. Applies to the list, Copy, TXT and MD."
+  },
+  "yt_paragraphsTip": {
+    "message": "Joins the short caption lines into paragraphs, so it reads like a text. Works together with timestamps: one time per paragraph."
+  },
+  "yt_styleTsPara": {
+    "message": "in paragraphs, each with its [MM:SS] time"
+  },
+  "yt_helpMdLinksPara": {
+    "message": "clickable YouTube links [MM:SS] at the start of each paragraph"
   }
 }

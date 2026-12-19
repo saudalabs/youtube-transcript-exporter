@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "YouTube Transcript Exporter – Copy & SRT",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "__MSG_yt_manifestDescription__",
   "default_locale": "en",
   "icons": {
@@ -9,7 +9,9 @@
     "96": "icons/icon-96.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["activeTab"],
+  "permissions": [
+    "activeTab"
+  ],
   "browser_action": {
     "default_icon": {
       "48": "icons/icon-48.png",
@@ -24,7 +26,9 @@
         "https://www.youtube.com/*",
         "https://m.youtube.com/*"
       ],
-      "js": ["content.js"],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
@@ -33,7 +37,9 @@
       "id": "{199f190a-cd5c-4744-b60b-1718ea3a48d9}",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   }

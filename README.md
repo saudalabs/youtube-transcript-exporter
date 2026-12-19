@@ -16,7 +16,7 @@ Search, copy, and export YouTube video transcripts with or without timestamps �
 - **Clickable timestamps**: click any `[MM:SS]` badge to jump the YouTube player straight to that exact second.
 - **Multi-language track switcher**: switch between manual captions and auto-generated tracks.
 - **Clean Copy & 3 Export Formats** (with live hover explanations):
-  - **Copy Clean** — with timestamps, line-by-line, or merged into readable paragraphs.
+  - **Copy Clean** — line-by-line or joined into readable paragraphs, each with or without its timestamp.
   - **TXT (`.txt`)** — lightweight plain text.
   - **Markdown (`.md`)** — Obsidian & Notion ready, with video metadata and clickable timestamp links.
   - **SRT (`.srt`)** — standard `00:00:00,000 --> 00:00:04,500` subtitle file for video editors.
