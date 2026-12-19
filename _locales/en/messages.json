@@ -24,7 +24,7 @@
     "message": "Open YouTube ↗"
   },
   "yt_popupKofi": {
-    "message": "☕ Support on Ko-fi ↗"
+    "message": "☕ Support or request a new feature, tweak, or new app ↗"
   },
   "yt_popupIndie": {
     "message": "☕ SaudaLabs · Indie"
@@ -108,10 +108,10 @@
     "message": "☕ 100% free, open & private — built by an indie maker (SaudaLabs)"
   },
   "yt_kofiText": {
-    "message": "Saved you time, or want a feature / custom tweak? Say hi or support development on Ko-fi."
+    "message": "Saved you time, or want a new feature, tweak, or new app? Say hi or support development on Ko-fi."
   },
   "yt_kofiSupport": {
-    "message": "☕ Support or Request on Ko-fi ↗"
+    "message": "☕ Support or request a new feature, tweak, or new app ↗"
   },
   "yt_kofiDismiss": {
     "message": "Dismiss support card"
@@ -120,7 +120,7 @@
     "message": "100% local in your browser · Zero data collected"
   },
   "yt_kofiSupportMini": {
-    "message": "☕ Support or request features on Ko-fi ↗"
+    "message": "☕ Support or request a new feature, tweak, or new app on Ko-fi ↗"
   },
   "yt_badge": {
     "message": "100% Local · No Tracking"

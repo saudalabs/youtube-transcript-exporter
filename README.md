@@ -37,7 +37,7 @@ Search, copy, and export YouTube video transcripts with or without timestamps �
 ## Support
 
 Built by **SaudaLabs** — 100% free & open source.
-If it saved you time or you'd like to request a tweak: [☕ Support on Ko-fi](https://ko-fi.com/saudalabs)
+If it saved you time or you'd like to request a new feature, tweak, or new app: [☕ Support on Ko-fi](https://ko-fi.com/saudalabs)
 
 **Install on Firefox Add-ons (AMO):** https://addons.mozilla.org/en-US/firefox/addon/youtube-transcript-exporter/
 
@@ -50,4 +50,4 @@ If it saved you time or you'd like to request a tweak: [☕ Support on Ko-fi](ht
 - [Full Page Capture – PNG, JPG & PDF](https://addons.mozilla.org/en-US/firefox/addon/full-page-capture-png-jpg-pdf/)
 
 Built by **SaudaLabs** — 100% free, local, zero-tracking tools that let you own your data.
-Want a new feature or a brand-new free extension? [Support or request on Ko-fi](https://ko-fi.com/saudalabs) · [Free DMCA-safe music (WAV + MIDI) on Gumroad](https://saudalabs.gumroad.com)
+Want a new feature, tweak, or new app? [Support or request on Ko-fi](https://ko-fi.com/saudalabs) · [Free DMCA-safe music (WAV + MIDI) on Gumroad](https://saudalabs.gumroad.com)

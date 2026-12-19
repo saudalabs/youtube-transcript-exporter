@@ -24,7 +24,7 @@
     "message": "Abrir o YouTube ↗"
   },
   "yt_popupKofi": {
-    "message": "☕ Apoie no Ko-fi ↗"
+    "message": "☕ Apoie ou peça recurso novo, ajuste ou app novo ↗"
   },
   "yt_popupIndie": {
     "message": "☕ SaudaLabs · Indie"
@@ -108,10 +108,10 @@
     "message": "☕ 100% grátis, aberto e privado, feito por um criador independente (SaudaLabs)"
   },
   "yt_kofiText": {
-    "message": "Economizou tempo ou quer um recurso novo ou um ajuste sob medida? Diga oi ou apoie o desenvolvimento no Ko-fi."
+    "message": "Economizou tempo ou quer um recurso novo, ajuste ou app novo? Diga oi ou apoie o desenvolvimento no Ko-fi."
   },
   "yt_kofiSupport": {
-    "message": "☕ Apoie ou peça no Ko-fi ↗"
+    "message": "☕ Apoie ou peça recurso novo, ajuste ou app novo ↗"
   },
   "yt_kofiDismiss": {
     "message": "Dispensar o cartão de apoio"
@@ -120,7 +120,7 @@
     "message": "100% local no seu navegador · Nenhum dado coletado"
   },
   "yt_kofiSupportMini": {
-    "message": "☕ Apoie ou peça recursos no Ko-fi ↗"
+    "message": "☕ Apoie ou peça recurso novo, ajuste ou app novo no Ko-fi ↗"
   },
   "yt_badge": {
     "message": "100% local · Sem rastreamento"
