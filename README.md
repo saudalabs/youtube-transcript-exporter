@@ -20,13 +20,14 @@ Search, copy, and export YouTube video transcripts with or without timestamps �
   - **TXT (`.txt`)** — lightweight plain text.
   - **Markdown (`.md`)** — Obsidian & Notion ready, with video metadata and clickable timestamp links.
   - **SRT (`.srt`)** — standard `00:00:00,000 --> 00:00:04,500` subtitle file for video editors.
+  - **VTT (`.vtt`)** — subtitles for web players.
 - **Resilient 4-layer local extractor**: reads live player data, watch HTML, Innertube, and falls back to YouTube's built-in transcript panel if needed.
 
 ## Privacy & Security
 
 - Zero telemetry, zero analytics, zero remote calls (`data_collection_permissions: { required: ["none"] }`).
 - Zero `innerHTML` usage — every DOM node is built safely via `document.createElement` and `textContent`.
-- Minimal permission: only `activeTab` so clicking the toolbar icon opens the modal on the current video.
+- Runs only on `youtube.com`. `activeTab` opens the window when you click the toolbar icon.
 
 ## Load Locally in Firefox
 

@@ -1,6 +1,6 @@
 {
   "yt_manifestDescription": {
-    "message": "Search, copy and export YouTube transcripts as TXT, Markdown or SRT, with or without timestamps. 100% local and free."
+    "message": "Search, copy and export YouTube transcripts as TXT, Markdown, SRT or VTT, with or without timestamps. 100% local."
   },
   "yt_name": {
     "message": "YouTube Transcript Exporter"
@@ -57,7 +57,7 @@
     "message": "one line per caption, no timestamps"
   },
   "yt_helpCopyTitle": {
-    "message": "Copy Clean to Clipboard — $1"
+    "message": "Copy just the speech — $1"
   },
   "yt_helpCopyBody": {
     "message": "Copies $1 $2 straight to your clipboard so you can paste into Docs, Notion, or AI chats — no file downloaded."
@@ -87,7 +87,7 @@
     "message": "Ready to export $1"
   },
   "yt_helpDefaultBody": {
-    "message": "Hover any option or button above to see what it does. The list below shows exactly what will be copied or saved as TXT."
+    "message": "TXT is just the text. Markdown adds the title, video link and clickable times, good for Notion and Obsidian. SRT and VTT are subtitles for video editors and players."
   },
   "yt_openTitle": {
     "message": "Open YouTube Transcript Exporter"
@@ -99,10 +99,10 @@
     "message": "Search, copy & export this video transcript"
   },
   "yt_collapseTitle": {
-    "message": "Collapse button to side edge"
+    "message": "Shrink the button"
   },
   "yt_collapseLabel": {
-    "message": "Collapse button"
+    "message": "Shrink the button"
   },
   "yt_kofiTitle": {
     "message": "☕ 100% free, open & private — built by an indie maker (SaudaLabs)"
@@ -201,22 +201,13 @@
     "message": "Ready"
   },
   "yt_copyClean": {
-    "message": "Copy Clean"
+    "message": "Just the speech"
   },
   "yt_copied": {
     "message": "Copied!"
   },
   "yt_copyFailed": {
     "message": "Copy failed"
-  },
-  "yt_downloadTxt": {
-    "message": "Download TXT"
-  },
-  "yt_downloadMd": {
-    "message": "Download MD"
-  },
-  "yt_downloadSrt": {
-    "message": "Download SRT"
   },
   "yt_savedTxt": {
     "message": "Saved TXT"
@@ -247,5 +238,53 @@
   },
   "yt_helpMdLinksPara": {
     "message": "clickable YouTube links [MM:SS] at the start of each paragraph"
+  },
+  "yt_removeCues": {
+    "message": "Remove [Music] / [Applause]"
+  },
+  "yt_removeCuesTip": {
+    "message": "Hides sound cues such as [Music], [Applause] and ♪ from the list and from every export, keeping only the spoken words."
+  },
+  "yt_savedVtt": {
+    "message": "Saved VTT"
+  },
+  "yt_copyAi": {
+    "message": "For AI (with title and link)"
+  },
+  "yt_helpAiTitle": {
+    "message": "Copy for AI — $1"
+  },
+  "yt_helpAiBody": {
+    "message": "Copies a short header (title, channel, URL) followed by the transcript, ready to paste into ChatGPT, Claude or Gemini. Honors the timestamps and paragraphs options."
+  },
+  "yt_helpVttTitle": {
+    "message": "WebVTT subtitles (.vtt) — $1"
+  },
+  "yt_helpVttBody": {
+    "message": "Subtitle file for web players and HTML5 video (00:00:00.000). Same cue timing as SRT, with no overlaps. Timestamps and paragraphs do not change this file."
+  },
+  "yt_aiTitle": {
+    "message": "Title"
+  },
+  "yt_aiChannel": {
+    "message": "Channel"
+  },
+  "yt_aiTranscript": {
+    "message": "Transcript"
+  },
+  "yt_groupCopy": {
+    "message": "Copy:"
+  },
+  "yt_groupDownload": {
+    "message": "Download:"
+  },
+  "yt_showButton": {
+    "message": "Show buttons on the page"
+  },
+  "yt_showButtonTitle": {
+    "message": "When off, the extension opens only from its icon in the browser toolbar."
+  },
+  "yt_kitNote": {
+    "message": "Want all 5 extensions in one? Meet the SaudaLabs kit ↗"
   }
 }

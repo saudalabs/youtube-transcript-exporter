@@ -3,10 +3,11 @@
   const api = typeof browser !== 'undefined' ? browser : chrome;
 
   // Fills each [data-i18n] element with its translation; **word** in a message becomes bold
-  if (api && api.i18n) {
-    document.documentElement.lang = api.i18n.getUILanguage();
+  const i18n = globalThis.SAUDALABS_I18N;
+  function fillTexts() {
+    document.documentElement.lang = i18n.getUILanguage();
     document.querySelectorAll('[data-i18n]').forEach((node) => {
-      const msg = api.i18n.getMessage(node.getAttribute('data-i18n'));
+      const msg = i18n.getMessage(node.getAttribute('data-i18n'));
       if (!msg) return;
       node.replaceChildren(...msg.split('**').map((part, i) => {
         if (i % 2 === 0) return document.createTextNode(part);
@@ -16,6 +17,9 @@
       }));
     });
   }
+  fillTexts();
+  i18n.onChange(fillTexts);
+  document.querySelector('.foot').append(i18n.picker());
 
   if (!api || !api.tabs) return;
 

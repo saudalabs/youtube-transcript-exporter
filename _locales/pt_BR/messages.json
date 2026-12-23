@@ -1,6 +1,6 @@
 {
   "yt_manifestDescription": {
-    "message": "Pesquise, copie e exporte transcrições do YouTube em TXT, Markdown ou SRT, com ou sem marcas de tempo. 100% local e grátis."
+    "message": "Pesquise, copie e exporte transcrições do YouTube em TXT, Markdown, SRT ou VTT, com ou sem marcas de tempo. 100% local."
   },
   "yt_name": {
     "message": "YouTube Transcript Exporter"
@@ -57,7 +57,7 @@
     "message": "uma linha por legenda, sem marcas de tempo"
   },
   "yt_helpCopyTitle": {
-    "message": "Copiar limpo para a área de transferência — $1"
+    "message": "Copiar só a fala — $1"
   },
   "yt_helpCopyBody": {
     "message": "Copia $1 $2 direto para a área de transferência, pronto para colar no Docs, no Notion ou em chats de IA. Nenhum arquivo é baixado."
@@ -87,7 +87,7 @@
     "message": "Pronto para exportar $1"
   },
   "yt_helpDefaultBody": {
-    "message": "Passe o mouse sobre qualquer opção ou botão acima para ver o que ele faz. A lista abaixo mostra exatamente o que será copiado ou salvo em TXT."
+    "message": "TXT é só o texto. Markdown traz título, link do vídeo e tempos clicáveis, bom para Notion e Obsidian. SRT e VTT são legendas para editores e players de vídeo."
   },
   "yt_openTitle": {
     "message": "Abrir o YouTube Transcript Exporter"
@@ -99,10 +99,10 @@
     "message": "Pesquise, copie e exporte a transcrição deste vídeo"
   },
   "yt_collapseTitle": {
-    "message": "Recolher o botão para a borda da tela"
+    "message": "Reduzir o botão"
   },
   "yt_collapseLabel": {
-    "message": "Recolher botão"
+    "message": "Reduzir o botão"
   },
   "yt_kofiTitle": {
     "message": "☕ 100% grátis, aberto e privado, feito por um criador independente (SaudaLabs)"
@@ -201,22 +201,13 @@
     "message": "Pronto"
   },
   "yt_copyClean": {
-    "message": "Copiar limpo"
+    "message": "Só a fala"
   },
   "yt_copied": {
     "message": "Copiado!"
   },
   "yt_copyFailed": {
     "message": "Falha ao copiar"
-  },
-  "yt_downloadTxt": {
-    "message": "Baixar TXT"
-  },
-  "yt_downloadMd": {
-    "message": "Baixar MD"
-  },
-  "yt_downloadSrt": {
-    "message": "Baixar SRT"
   },
   "yt_savedTxt": {
     "message": "TXT salvo"
@@ -247,5 +238,53 @@
   },
   "yt_helpMdLinksPara": {
     "message": "links clicáveis do YouTube [MM:SS] no começo de cada parágrafo"
+  },
+  "yt_removeCues": {
+    "message": "Remover [Música] / [Aplausos]"
+  },
+  "yt_removeCuesTip": {
+    "message": "Esconde efeitos sonoros como [Música], [Aplausos] e ♪ da lista e de todas as exportações, deixando só a fala."
+  },
+  "yt_savedVtt": {
+    "message": "VTT salvo"
+  },
+  "yt_copyAi": {
+    "message": "Para IA (com título e link)"
+  },
+  "yt_helpAiTitle": {
+    "message": "Copiar para IA — $1"
+  },
+  "yt_helpAiBody": {
+    "message": "Copia um cabeçalho curto (título, canal, URL) seguido da transcrição, pronto para colar no ChatGPT, Claude ou Gemini. Respeita as opções de marcas de tempo e parágrafos."
+  },
+  "yt_helpVttTitle": {
+    "message": "Legendas WebVTT (.vtt) — $1"
+  },
+  "yt_helpVttBody": {
+    "message": "Arquivo de legenda para players web e vídeo HTML5 (00:00:00.000). Mesma temporização do SRT, sem sobreposição. Marcas de tempo e parágrafos não mudam este arquivo."
+  },
+  "yt_aiTitle": {
+    "message": "Título"
+  },
+  "yt_aiChannel": {
+    "message": "Canal"
+  },
+  "yt_aiTranscript": {
+    "message": "Transcrição"
+  },
+  "yt_groupCopy": {
+    "message": "Copiar:"
+  },
+  "yt_groupDownload": {
+    "message": "Baixar:"
+  },
+  "yt_showButton": {
+    "message": "Mostrar botões na página"
+  },
+  "yt_showButtonTitle": {
+    "message": "Desligado, a extensão abre só pelo ícone na barra do navegador."
+  },
+  "yt_kitNote": {
+    "message": "Quer as 5 extensões em uma só? Conheça o kit SaudaLabs ↗"
   }
 }
